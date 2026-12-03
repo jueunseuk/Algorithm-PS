@@ -11,31 +11,31 @@ import java.util.Queue;
 import java.util.StringTokenizer;
 
 public class Main_6086_최대유량 {
-	private static int n, m;
+	private static int n = 58, m;
 	private static List<List<Integer>> list = new ArrayList<>();
 	private static int[][] remain;
-	private static final int START = 1;
-	private static final int END = 2;
+	private static final int START = 0;
+	private static final int END = 25;
 
 	public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-
-        StringTokenizer st = new StringTokenizer(br.readLine(), " ");
-        n = Integer.parseInt(st.nextToken());
-        m = Integer.parseInt(st.nextToken());
         
-        remain = new int[n+1][n+1];
+        m = Integer.parseInt(br.readLine());
+        remain = new int[n][n];
         
-        for(int i = 0; i <= n; i++) {
+        for(int i = 0; i < n; i++) {
         	list.add(new ArrayList<>());
         }
         
+        StringTokenizer st;
         for(int i = 0; i < m; i++) {
         	st = new StringTokenizer(br.readLine(), " ");
-        	int start = Integer.parseInt(st.nextToken());
-        	int end = Integer.parseInt(st.nextToken());
+        	int start = st.nextToken().charAt(0) - 'A';
+        	int end = st.nextToken().charAt(0) - 'A';
+        	int v = Integer.parseInt(st.nextToken());
         	
-        	remain[start][end]++;
+        	remain[start][end] += v;
+        	remain[end][start] += v;
         	list.get(start).add(end);
         	list.get(end).add(start);
         }
@@ -45,16 +45,17 @@ public class Main_6086_최대유량 {
 
 	private static int maxFlow() {
 		int result = 0;
-		while(bfs()) {
-			result++;
+		int v = 0;
+		while((v = bfs()) > 0) {
+			result += v;
 		}
 		
 		return result;
 	}
 	
-	private static boolean bfs() {
+	private static int bfs() {
 		Queue<Integer> q = new ArrayDeque<>();
-		int[] parent = new int[n+1];
+		int[] parent = new int[n];
 		
 		Arrays.fill(parent, -1);
 		
@@ -72,19 +73,30 @@ public class Main_6086_최대유량 {
 	            parent[next] = poll;
 
 	            if (next == END) {
+	            	int bottleneck = Integer.MAX_VALUE;
+	            	
 	                int v = END;
 	                while (v != START) {
-	                    int u = parent[v];
-	                    remain[u][v]--;
-	                    remain[v][u]++;
+	                	int u = parent[v];
+	                	bottleneck = Math.min(remain[u][v], bottleneck);
 	                    v = u;
 	                }
-	                return true;
+	                
+	                v = END;
+	                while (v != START) {
+	                	int u = parent[v];
+	                	remain[u][v] -= bottleneck;
+	                	remain[v][u] += bottleneck;
+	                	v = u;
+	                }
+	                
+	                return bottleneck;
 	            }
+	            
 	            q.offer(next);
 	        }
 		}
 		
-		return false;
+		return -1;
 	}
 }
