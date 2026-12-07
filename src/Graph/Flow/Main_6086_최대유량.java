@@ -11,7 +11,7 @@ import java.util.Queue;
 import java.util.StringTokenizer;
 
 public class Main_6086_최대유량 {
-	private static int n = 57, m;
+	private static int n = 58, m;
 	private static List<List<Integer>> list = new ArrayList<>();
 	private static int[][] remain;
 	private static final int START = 0;
@@ -19,9 +19,7 @@ public class Main_6086_최대유량 {
 
 	public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-
         m = Integer.parseInt(br.readLine());
-        
         remain = new int[n][n];
         
         for(int i = 0; i < n; i++) {
@@ -34,7 +32,9 @@ public class Main_6086_최대유량 {
         	int start = st.nextToken().charAt(0) - 'A';
         	int end = st.nextToken().charAt(0) - 'A';
         	int v = Integer.parseInt(st.nextToken());
-        	remain[start][end] = v;
+        	
+        	remain[start][end] += v;
+        	remain[end][start] += v;
         	list.get(start).add(end);
         	list.get(end).add(start);
         }
@@ -44,16 +44,17 @@ public class Main_6086_최대유량 {
 
 	private static int maxFlow() {
 		int result = 0;
-		while(bfs()) {
-			result++;
+		int v = 0;
+		while((v = bfs()) > 0) {
+			result += v;
 		}
 		
 		return result;
 	}
 	
-	private static boolean bfs() {
+	private static int bfs() {
 		Queue<Integer> q = new ArrayDeque<>();
-		int[] parent = new int[n+1];
+		int[] parent = new int[n];
 		
 		Arrays.fill(parent, -1);
 		
@@ -71,19 +72,30 @@ public class Main_6086_최대유량 {
 	            parent[next] = poll;
 
 	            if (next == END) {
+	            	int bottleneck = Integer.MAX_VALUE;
+	            	
 	                int v = END;
 	                while (v != START) {
-	                    int u = parent[v];
-	                    remain[u][v]--;
-	                    remain[v][u]++;
+	                	int u = parent[v];
+	                	bottleneck = Math.min(remain[u][v], bottleneck);
 	                    v = u;
 	                }
-	                return true;
+	                
+	                v = END;
+	                while (v != START) {
+	                	int u = parent[v];
+	                	remain[u][v] -= bottleneck;
+	                	remain[v][u] += bottleneck;
+	                	v = u;
+	                }
+	                
+	                return bottleneck;
 	            }
+	            
 	            q.offer(next);
 	        }
 		}
 		
-		return false;
+		return -1;
 	}
 }
