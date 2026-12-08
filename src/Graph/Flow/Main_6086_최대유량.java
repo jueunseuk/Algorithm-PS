@@ -19,7 +19,6 @@ public class Main_6086_최대유량 {
 
 	public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        
         m = Integer.parseInt(br.readLine());
         remain = new int[n][n];
         
