@@ -10,7 +10,7 @@ public class Main_4108_지뢰찾기 {
     static char[][] matrix = new char[100][100];
 
     public static void main(String[] args) throws Exception {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));z
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         StringTokenizer st;
         StringBuilder sb = new StringBuilder();
