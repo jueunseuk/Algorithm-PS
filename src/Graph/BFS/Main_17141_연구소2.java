@@ -1,5 +1,8 @@
 package Graph.BFS;
-import java.io.*;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.*;
 
 public class Main_17141_연구소2 {
@@ -66,7 +69,7 @@ public class Main_17141_연구소2 {
         
         chosen.add(virusCandidates.get(startIdx));
         bestTime = combinationAndSearch(startIdx + 1, count + 1, chosen, bestTime);
-        chosen.remove(chosen.size()-1);
+        chosen.removeLast();
         
         bestTime = combinationAndSearch(startIdx + 1, count, chosen, bestTime);
         
